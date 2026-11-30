@@ -1,0 +1,9 @@
+public/games
+node_modules
+dist
+.git
+scripts
+*.log
+data_store.json
+.env*
+!.env.example

@@ -1,5 +1,25 @@
-import React, { useState } from 'react';
-import { Menu, X, Gamepad2, ShieldCheck, Lock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Car,
+  ChevronDown,
+  Clapperboard,
+  Clock,
+  Film,
+  Gamepad2,
+  HeartHandshake,
+  Home,
+  Inbox,
+  LayoutGrid,
+  Lightbulb,
+  Lock,
+  Mail,
+  Menu,
+  Newspaper,
+  Search,
+  ShieldCheck,
+  User,
+  X,
+} from 'lucide-react';
 
 interface NavbarProps {
   activeTab: string;
@@ -7,7 +27,27 @@ interface NavbarProps {
   onOpenCreatorAuth: () => void;
   isCreatorLoggedIn: boolean;
   onCreatorLogout: () => void;
+  onOpenSearch: () => void;
 }
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'games', label: 'Games', icon: Gamepad2 },
+  { id: 'videos', label: 'Videos', icon: Film },
+  { id: 'shorts', label: 'Shorts', icon: Clapperboard },
+  { id: 'media-hub', label: 'Media Hub', icon: LayoutGrid },
+  { id: 'requests', label: 'Requests', icon: Inbox },
+  { id: 'support', label: 'Support', icon: HeartHandshake },
+  { id: 'contact', label: 'Contact', icon: Mail },
+];
+
+const MORE_ITEMS = [
+  { id: 'vehicles', label: 'Vehicle showroom', icon: Car },
+  { id: 'coming-soon', label: 'Coming soon', icon: Clock },
+  { id: 'updates', label: 'Dev updates', icon: Newspaper },
+  { id: 'about', label: 'About the creator', icon: User },
+  { id: 'idea', label: 'Share an idea', icon: Lightbulb },
+];
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
@@ -15,93 +55,168 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCreatorAuth,
   isCreatorLoggedIn,
   onCreatorLogout,
+  onOpenSearch,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
 
-  const navItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'games', label: 'My Games' },
-    { id: 'coming-soon', label: 'Coming Soon' },
-    { id: 'updates', label: 'Updates' },
-    { id: 'about', label: 'About' },
-    { id: 'idea', label: 'Share an Idea' },
-    { id: 'connect', label: 'Connect' },
-  ];
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const top = window.scrollY;
+        const height = document.documentElement.scrollHeight - window.innerHeight;
+        setScrolled(top > 24);
+        setProgress(height > 0 ? Math.min(100, (top / height) * 100) : 0);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
-  const handleNavClick = (id: string) => {
+  const go = (id: string) => {
     setActiveTab(id);
-    setMobileMenuOpen(false);
+    setMobileOpen(false);
+    setMoreOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-neutral-950/85 backdrop-blur-xl border-b border-cyan-500/20 text-white transition-all duration-300 shadow-[0_4px_30px_rgba(0,0,0,0.8)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* BRAND LOGO */}
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4">
+      {/* Scroll progress */}
+      <div className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-transparent">
+        <div
+          className="h-full bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 shadow-[0_0_12px_rgba(34,211,238,0.8)] transition-[width] duration-150"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      <div
+        className={`relative mx-auto flex h-16 max-w-[88rem] items-center justify-between gap-3 rounded-2xl border px-3 transition-all duration-500 sm:px-4 ${
+          scrolled
+            ? 'border-white/10 bg-[#050505]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_24px_60px_-30px_#000] backdrop-blur-2xl'
+            : 'border-white/[0.07] bg-[#07080c]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl'
+        }`}
+      >
+        {/* Brand */}
         <button
-          onClick={() => handleNavClick('home')}
-          className="flex items-center space-x-3 text-left group cursor-pointer focus:outline-none"
+          onClick={() => go('home')}
+          className="group flex shrink-0 items-center gap-2.5 text-left focus:outline-none"
+          aria-label="KIMS GEEKED GAMING HUB home"
         >
-          <div className="relative flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-purple-600 to-pink-600 p-[2px] shadow-[0_0_20px_rgba(6,182,212,0.4)] group-hover:shadow-[0_0_30px_rgba(168,85,247,0.6)] transition-all duration-300">
-            <div className="w-full h-full bg-neutral-950 rounded-[10px] flex items-center justify-center">
-              <Gamepad2 className="w-6 h-6 text-cyan-400 group-hover:text-purple-400 group-hover:scale-110 transition-all duration-300" />
-            </div>
-          </div>
-          <div>
-            <div className="font-extrabold tracking-wider text-lg md:text-xl font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-300 to-pink-400 group-hover:from-white group-hover:to-cyan-400 transition-all">
+          <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-300 via-purple-500 to-pink-500 p-[1.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_0_26px_-4px_rgba(34,211,238,0.85)] transition-shadow group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_0_36px_-2px_rgba(168,85,247,0.95)]">
+            <span className="flex h-full w-full items-center justify-center rounded-[10px] bg-gradient-to-b from-[#0d141d] to-[#050505] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+              <Gamepad2 className="h-5 w-5 text-cyan-300 transition group-hover:scale-110 group-hover:text-purple-300" />
+            </span>
+          </span>
+          <span className="hidden leading-none min-[420px]:block">
+            <span className="block font-display text-sm font-black tracking-[0.12em] text-white sm:text-base">
               KIMS GEEKED
-            </div>
-            <div className="text-[10px] uppercase font-bold tracking-[0.25em] text-cyan-400/90 font-mono flex items-center space-x-1">
-              <span>GAMING HUB</span>
-              <span className="text-[8px] px-1 rounded bg-purple-950 text-purple-300 border border-purple-800/50">
-                🇰🇪
-              </span>
-            </div>
-          </div>
+            </span>
+            <span className="mt-1 block font-mono text-[8px] uppercase tracking-[0.34em] text-cyan-300/80">
+              Gaming Hub 🇰🇪
+            </span>
+          </span>
         </button>
 
-        {/* DESKTOP NAV LINKS */}
-        <nav className="hidden lg:flex items-center space-x-1 font-mono text-sm">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
+        {/* Desktop dock */}
+        <nav className="nav-dock hidden xl:flex" aria-label="Primary">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => go(id)}
+              aria-current={activeTab === id ? 'page' : undefined}
+              className="nav-link flex items-center gap-1.5 px-2.5 text-[10px]"
+            >
+              <Icon className="h-3.5 w-3.5 opacity-80" />
+              {label}
+            </button>
+          ))}
+
+          <div className="relative">
+            <button
+              onClick={() => setMoreOpen((value) => !value)}
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              className="nav-link flex items-center gap-1 px-2.5 text-[10px]"
+            >
+              More
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {moreOpen && (
               <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`px-3.5 py-2 rounded-lg transition-all duration-200 relative font-medium tracking-wide ${
-                  isActive
-                    ? 'text-cyan-300 bg-cyan-950/40 border border-cyan-500/40 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
-                    : 'text-neutral-300 hover:text-white hover:bg-neutral-900/60'
-                }`}
+                aria-label="Close more menu"
+                className="fixed inset-0 z-40 cursor-default"
+                onClick={() => setMoreOpen(false)}
+              />
+            )}
+
+            {moreOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full z-50 mt-3 w-60 overflow-hidden rounded-2xl border border-white/10 bg-[#080a10]/95 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_30px_70px_-20px_#000] backdrop-blur-2xl"
               >
-                {item.label}
-                {isActive && (
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-12 h-[2px] bg-cyan-400 rounded-full shadow-[0_0_8px_#06b6d4]" />
-                )}
-              </button>
-            );
-          })}
+                {MORE_ITEMS.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    role="menuitem"
+                    onClick={() => go(id)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-300 transition hover:bg-white/[0.06] hover:text-white"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-cyan-300/80" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
 
-        {/* RIGHT CONTROLS (Discrete Creator Portal Trigger) */}
-        <div className="flex items-center space-x-3">
+        {/* Controls */}
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={onOpenSearch}
+            aria-label="Search games (Ctrl+K)"
+            className="btn-glass group flex items-center gap-2 px-2.5 py-2 text-neutral-300 transition hover:text-white sm:px-3"
+          >
+            <Search className="h-4 w-4" />
+            <kbd className="hidden rounded border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono text-[9px] text-neutral-500 2xl:inline">
+              ⌘K
+            </kbd>
+          </button>
+
+          <button
+            onClick={() => go('idea')}
+            className="btn-gloss hidden items-center gap-2 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white 2xl:flex"
+          >
+            <Lightbulb className="h-3.5 w-3.5" />
+            Share idea
+          </button>
+
           {isCreatorLoggedIn ? (
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-1.5">
               <button
-                onClick={() => handleNavClick('creator')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center space-x-1.5 transition-all border ${
+                onClick={() => go('creator')}
+                className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition ${
                   activeTab === 'creator'
-                    ? 'bg-purple-600 text-white border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.5)]'
-                    : 'bg-purple-950/80 text-purple-200 border-purple-600/50 hover:bg-purple-900'
+                    ? 'border-purple-400/60 bg-purple-500/20 text-purple-100'
+                    : 'border-purple-500/30 bg-purple-950/40 text-purple-200 hover:bg-purple-900/50'
                 }`}
               >
-                <ShieldCheck className="w-4 h-4 text-purple-300 animate-pulse" />
-                <span>CREATOR DASHBOARD</span>
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Dashboard</span>
               </button>
               <button
                 onClick={onCreatorLogout}
-                className="text-neutral-400 hover:text-red-400 text-xs font-mono underline px-2 py-1"
-                title="Log out of Creator Session"
+                className="px-1.5 py-1 font-mono text-[10px] text-neutral-500 underline transition hover:text-red-400"
               >
                 Logout
               </button>
@@ -109,52 +224,66 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button
               onClick={onOpenCreatorAuth}
-              className="p-2 text-neutral-400 hover:text-cyan-400 hover:bg-neutral-900 rounded-lg transition-colors group relative"
-              title="Creator Login (Simon Kimutai Ronoh Yegon)"
-              aria-label="Creator Portal Login"
+              aria-label="Creator portal login"
+              title="Creator portal"
+              className="rounded-xl p-2 text-neutral-500 transition hover:bg-white/[0.04] hover:text-cyan-300"
             >
-              <Lock className="w-4 h-4 text-neutral-500 group-hover:text-cyan-400 transition-colors" />
+              <Lock className="h-4 w-4" />
             </button>
           )}
 
-          {/* MOBILE HAMBURGER BUTTON */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg text-neutral-300 hover:text-white hover:bg-neutral-900 focus:outline-none"
-            aria-label="Toggle menu"
+            onClick={() => setMobileOpen((value) => !value)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            className="btn-glass rounded-xl p-2 text-neutral-200 xl:hidden"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6 text-cyan-400" /> : <Menu className="w-6 h-6 text-cyan-400" />}
+            {mobileOpen ? <X className="h-5 w-5 text-cyan-300" /> : <Menu className="h-5 w-5 text-cyan-300" />}
           </button>
         </div>
       </div>
 
-      {/* MOBILE MENU DROPDOWN */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-neutral-950/95 border-b border-cyan-500/30 px-4 py-4 space-y-2 font-mono text-sm backdrop-blur-2xl">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center justify-between ${
-                  isActive
-                    ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-500/50 font-bold'
-                    : 'text-neutral-300 hover:bg-neutral-900 hover:text-white'
-                }`}
-              >
-                <span>{item.label}</span>
-                {isActive && <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#06b6d4]" />}
-              </button>
-            );
-          })}
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <div className="mx-auto mt-2 max-w-[88rem] overflow-hidden rounded-2xl border border-white/10 bg-[#050505]/95 p-3 shadow-[0_30px_70px_-30px_#000] backdrop-blur-2xl xl:hidden">
+          <div className="grid grid-cols-2 gap-2">
+            {[...NAV_ITEMS, ...MORE_ITEMS].map(({ id, label, icon: Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => go(id)}
+                  className={`flex items-center gap-2 rounded-xl px-3 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] transition ${
+                    isActive
+                      ? 'chip-active'
+                      : 'border border-white/8 bg-white/[0.02] text-neutral-300 hover:bg-white/[0.05] hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                  <span className="truncate">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenSearch();
+            }}
+            className="btn-glass mt-2 flex w-full items-center justify-center gap-2 py-3 font-mono text-[10px] uppercase tracking-[0.14em]"
+          >
+            <Search className="h-4 w-4" />
+            Search the library
+          </button>
+
           {isCreatorLoggedIn && (
             <button
-              onClick={() => handleNavClick('creator')}
-              className="w-full text-left px-4 py-3 rounded-xl bg-purple-950/80 text-purple-200 border border-purple-500/50 font-bold flex items-center space-x-2 mt-2"
+              onClick={() => go('creator')}
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-purple-400/40 bg-purple-500/10 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-purple-200"
             >
-              <ShieldCheck className="w-4 h-4 text-purple-300" />
-              <span>CREATOR DASHBOARD</span>
+              <ShieldCheck className="h-4 w-4" />
+              Creator dashboard
             </button>
           )}
         </div>

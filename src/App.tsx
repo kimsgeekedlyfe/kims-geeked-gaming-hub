@@ -1,18 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Game, DevUpdate, CommunityIdea, SiteSettings, IdeaCategory } from './types';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { VehicleShowcase } from './components/VehicleShowcase';
 import { GamesSection } from './components/GamesSection';
+import { MonetizationStrip } from './components/MonetizationStrip';
+import { CommandSearch } from './components/CommandSearch';
+import { IntroCinematic } from './components/IntroCinematic';
 import { GameDetailModal } from './components/GameDetailModal';
 import { PlayableGameContainer } from './components/PlayableGameContainer';
 import { ComingSoonSection } from './components/ComingSoonSection';
 import { UpdatesSection } from './components/UpdatesSection';
 import { ShareIdeaSection } from './components/ShareIdeaSection';
 import { MeetCreatorSection } from './components/MeetCreatorSection';
+import { DownloadableGamesSection } from './components/DownloadableGamesSection';
+import { SupportRequestSection } from './components/SupportRequestSection';
+import { SupportPopup } from './components/SupportPopup';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
 import { CreatorDashboard } from './components/CreatorDashboard';
+import { MediaHub } from './components/MediaHub';
+import { DiscoverShelf } from './components/DiscoverShelf';
+
+const INTRO_KEY = 'kg_intro_seen';
+
+const shouldPlayIntro = () => {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    return !sessionStorage.getItem(INTRO_KEY);
+  } catch {
+    return true;
+  }
+};
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('home');
@@ -41,6 +62,11 @@ export default function App() {
   });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isBannerActive, setIsBannerActive] = useState<boolean>(true);
+
+  // EXPERIENCE STATE
+  const [introDone, setIntroDone] = useState<boolean>(() => !shouldPlayIntro());
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   // FETCH DATA FROM SERVER
   const fetchData = async () => {
@@ -80,12 +106,31 @@ export default function App() {
       }
     } catch (err) {
       console.error('Error fetching data from API:', err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   useEffect(() => {
     fetchData();
   }, [isCreatorLoggedIn]);
+
+  // GLOBAL SEARCH SHORTCUT
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const goToTab = (tab: string) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // LOGIN HANDLER
   const handleCreatorLogin = async (passcode: string): Promise<boolean> => {
@@ -246,8 +291,53 @@ export default function App() {
     }
   };
 
+  const featuredGame =
+    games.find((game) => game.title.toLowerCase().includes('nairobi cyberpunk')) ?? games[0];
+
   return (
-    <div className="min-h-screen w-screen overflow-x-hidden bg-neutral-950 text-white font-sans selection:bg-cyan-500 selection:text-black">
+    <div className="app-shell relative isolate min-h-screen w-full overflow-x-hidden font-sans text-white selection:bg-cyan-500 selection:text-black">
+      {/* OLED ambient lighting */}
+      <div className="aurora -z-10" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+
+      {/* Dynamic light beams + drifting smoke */}
+      <div className="light-beams -z-10" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="smoke-accent -z-10" aria-hidden="true">
+        <span />
+        <span />
+      </div>
+
+      {/* Premium top loading sweep */}
+      {isLoading && <div className="loading-bar" aria-hidden="true" />}
+
+      {!introDone && (
+        <IntroCinematic
+          onComplete={() => {
+            try {
+              sessionStorage.setItem(INTRO_KEY, '1');
+            } catch {
+              /* storage may be blocked */
+            }
+            setIntroDone(true);
+          }}
+        />
+      )}
+
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-lg focus:bg-cyan-500 focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-black"
+      >
+        Skip to content
+      </a>
+
       {/* ANNOUNCEMENT TOP BANNER */}
       <AnnouncementBanner
         text={settings.announcementBanner}
@@ -262,42 +352,50 @@ export default function App() {
         onOpenCreatorAuth={() => setIsAuthModalOpen(true)}
         isCreatorLoggedIn={isCreatorLoggedIn}
         onCreatorLogout={handleCreatorLogout}
+        onOpenSearch={() => setIsSearchOpen(true)}
       />
 
       {/* MAIN VIEW CONTENT */}
-      <main>
+      <main id="main">
+        <div key={activeTab} className="page-enter">
         {activeTab === 'home' && (
           <>
             <HeroSection
-              onExploreGames={() => {
-                setActiveTab('games');
-                const el = document.getElementById('games');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              onShareIdea={() => {
-                setActiveTab('idea');
-                const el = document.getElementById('idea');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              onExploreGames={() => goToTab('games')}
+              onShareIdea={() => goToTab('idea')}
+              onExploreVehicles={() => goToTab('vehicles')}
+              onPlayFeatured={() => {
+                if (featuredGame) setSelectedGameForModal(featuredGame);
+                else goToTab('games');
               }}
               gameCount={games.length}
             />
 
-            {/* QUICK DIRECT PLAY CONTAINER IF DEMO ACTIVE */}
-            {activePlayableGame && activePlayableGame.playableType && (
-              <div className="max-w-4xl mx-auto px-4 pt-8">
-                <PlayableGameContainer
-                  playableType={activePlayableGame.playableType}
-                  gameTitle={activePlayableGame.title}
-                  onClose={() => setActivePlayableGame(null)}
-                />
-              </div>
-            )}
+            <DiscoverShelf
+              games={games}
+              loading={isLoading}
+              onSelectGame={(game) => setSelectedGameForModal(game)}
+              onPlayGame={(game) => setActivePlayableGame(game)}
+              onNavigate={goToTab}
+            />
+
+            <VehicleShowcase onExploreGames={() => goToTab('games')} />
 
             <GamesSection
               games={games}
+              loading={isLoading}
               onSelectGame={(game) => setSelectedGameForModal(game)}
               onPlayDirect={(game) => setActivePlayableGame(game)}
             />
+
+            <MonetizationStrip
+              onNavigateSupport={() => goToTab('support')}
+              onNavigateIdea={() => goToTab('idea')}
+            />
+
+            <DownloadableGamesSection />
+
+            <SupportRequestSection />
 
             <ComingSoonSection
               games={games}
@@ -316,9 +414,9 @@ export default function App() {
         )}
 
         {activeTab === 'games' && (
-          <div className="pt-8">
+          <div className="pt-4">
             {activePlayableGame && activePlayableGame.playableType && (
-              <div className="max-w-4xl mx-auto px-4 pb-8">
+              <div className="mx-auto max-w-4xl px-4 pb-8 pt-6">
                 <PlayableGameContainer
                   playableType={activePlayableGame.playableType}
                   gameTitle={activePlayableGame.title}
@@ -328,6 +426,20 @@ export default function App() {
             )}
             <GamesSection
               games={games}
+              loading={isLoading}
+              onSelectGame={(game) => setSelectedGameForModal(game)}
+              onPlayDirect={(game) => setActivePlayableGame(game)}
+            />
+            <DownloadableGamesSection />
+          </div>
+        )}
+
+        {activeTab === 'vehicles' && (
+          <div className="pt-4">
+            <VehicleShowcase onExploreGames={() => goToTab('games')} />
+            <GamesSection
+              games={games}
+              loading={isLoading}
               onSelectGame={(game) => setSelectedGameForModal(game)}
               onPlayDirect={(game) => setActivePlayableGame(game)}
             />
@@ -365,7 +477,53 @@ export default function App() {
         )}
 
         {activeTab === 'connect' && (
-          <div className="pt-8 max-w-4xl mx-auto px-4 pb-12 space-y-8">
+          <div className="mx-auto max-w-4xl space-y-8 px-4 pb-12 pt-8">
+            <ShareIdeaSection
+              onSubmitIdea={handleSubmitIdea}
+              onPolishIdeaWithAI={handlePolishIdeaWithAI}
+            />
+            <MeetCreatorSection />
+          </div>
+        )}
+
+        {activeTab === 'support' && (
+          <div className="pt-8">
+            <SupportRequestSection />
+          </div>
+        )}
+
+        {activeTab === 'requests' && (
+          <div className="pt-8">
+            <SupportRequestSection />
+          </div>
+        )}
+
+        {activeTab === 'videos' && (
+          <MediaHub
+            initialTab="videos"
+            isCreatorLoggedIn={isCreatorLoggedIn}
+            onOpenAuth={() => setIsAuthModalOpen(true)}
+          />
+        )}
+
+        {activeTab === 'shorts' && (
+          <MediaHub
+            initialTab="shorts"
+            isCreatorLoggedIn={isCreatorLoggedIn}
+            onOpenAuth={() => setIsAuthModalOpen(true)}
+          />
+        )}
+
+        {activeTab === 'media-hub' && (
+          <MediaHub
+            initialTab="videos"
+            isCreatorLoggedIn={isCreatorLoggedIn}
+            onOpenAuth={() => setIsAuthModalOpen(true)}
+          />
+        )}
+
+        {activeTab === 'contact' && (
+          <div className="mx-auto max-w-4xl space-y-8 px-4 pb-12 pt-8">
             <ShareIdeaSection
               onSubmitIdea={handleSubmitIdea}
               onPolishIdeaWithAI={handlePolishIdeaWithAI}
@@ -390,11 +548,12 @@ export default function App() {
             onSaveSettings={handleSaveSettings}
           />
         )}
+        </div>
       </main>
 
       {/* FOOTER */}
       <Footer
-        onNavClick={setActiveTab}
+        onNavClick={goToTab}
         onOpenCreatorAuth={() => setIsAuthModalOpen(true)}
         isCreatorLoggedIn={isCreatorLoggedIn}
       />
@@ -403,6 +562,22 @@ export default function App() {
       <GameDetailModal
         game={selectedGameForModal}
         onClose={() => setSelectedGameForModal(null)}
+      />
+
+      {/* COMMAND PALETTE SEARCH */}
+      <CommandSearch
+        open={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onSelectGame={(game) => setSelectedGameForModal(game)}
+        extraGames={games}
+      />
+
+      {/* SUPPORT POPUP (auto-appears once per session) */}
+      <SupportPopup
+        onNavigateToSupport={() => {
+          setActiveTab('support');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       {/* AUTH MODAL FOR SIMON KIMUTAI RONOH YEGON */}

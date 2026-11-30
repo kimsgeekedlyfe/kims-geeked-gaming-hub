@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Game } from '../types';
 import { PlayableGameContainer } from './PlayableGameContainer';
+import { extractYouTubeId, youTubeEmbed } from '../lib/youtube';
 import { X, Calendar, Tag, User, Monitor, Play, Download, Sparkles, CheckCircle2, Video, Images, Cpu, ShieldAlert } from 'lucide-react';
 
 interface Props {
@@ -9,12 +10,13 @@ interface Props {
 }
 
 export const GameDetailModal: React.FC<Props> = ({ game, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'play' | 'specs' | 'gallery'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'play' | 'specs' | 'trailer' | 'gallery'>('overview');
   const [activeImage, setActiveImage] = useState<string>('');
 
   if (!game) return null;
 
   const currentCover = activeImage || game.coverImage;
+  const trailerId = extractYouTubeId(game.trailerUrl);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto animate-fadeIn">
@@ -133,6 +135,16 @@ export const GameDetailModal: React.FC<Props> = ({ game, onClose }) => {
                     <span>COMING SOON</span>
                   </div>
                 )}
+
+                {trailerId && (
+                  <button
+                    onClick={() => setActiveTab('trailer')}
+                    className="btn-glass mt-3 flex w-full items-center justify-center gap-2 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.16em]"
+                  >
+                    <Video className="h-4 w-4 text-cyan-300" />
+                    Watch the trailer
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -160,6 +172,19 @@ export const GameDetailModal: React.FC<Props> = ({ game, onClose }) => {
               >
                 <Play className="w-4 h-4 text-emerald-400 fill-current" />
                 <span>Play Demo</span>
+              </button>
+            )}
+            {trailerId && (
+              <button
+                onClick={() => setActiveTab('trailer')}
+                className={`pb-3 border-b-2 transition-all cursor-pointer flex items-center space-x-1.5 ${
+                  activeTab === 'trailer'
+                    ? 'border-cyan-400 text-cyan-300 font-bold'
+                    : 'border-transparent text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Video className="w-4 h-4 text-cyan-400" />
+                <span>Trailer</span>
               </button>
             )}
             <button
@@ -212,6 +237,23 @@ export const GameDetailModal: React.FC<Props> = ({ game, onClose }) => {
               playableType={game.playableType}
               gameTitle={game.title}
             />
+          )}
+
+          {activeTab === 'trailer' && trailerId && (
+            <div className="space-y-4">
+              <div className="thumb-cinema aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
+                <iframe
+                  src={youTubeEmbed(trailerId, true)}
+                  title={`${game.title} trailer`}
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+                Official trailer · {game.title}
+              </p>
+            </div>
           )}
 
           {activeTab === 'specs' && game.systemRequirements && (

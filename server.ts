@@ -7,7 +7,7 @@ import { GoogleGenAI } from '@google/genai';
 const app = express();
 const PORT = 3000;
 
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '25mb' }));
 
 // Initial Seed Data
 const defaultSettings = {
@@ -218,6 +218,99 @@ const defaultIdeas = [
   }
 ];
 
+const defaultMedia = [
+  {
+    id: 'media-1',
+    kind: 'video',
+    title: 'Nairobi Cyberpunk 2088 — Alpha Teaser',
+    description: 'First look at the neon skyline, netrunner combat and holographic billboards of futuristic Nairobi.',
+    category: 'Game Trailers',
+    thumbnail: '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
+    source: 'youtube',
+    youtubeId: 'dQw4w9WgXcQ',
+    duration: '3:32',
+    views: '48.2K',
+    featured: true,
+    isPublished: true,
+    createdAt: '2026-08-12T10:00:00.000Z'
+  },
+  {
+    id: 'media-2',
+    kind: 'video',
+    title: 'Geeked Racer: Neon Velocity — Launch Trailer',
+    description: 'Hyper-speed arcade racing on infinite synthwave highways. Browser playable now.',
+    category: 'Game Trailers',
+    thumbnail: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    source: 'youtube',
+    youtubeId: 'dQw4w9WgXcQ',
+    duration: '2:08',
+    views: '31.7K',
+    featured: true,
+    isPublished: true,
+    createdAt: '2026-07-22T10:00:00.000Z'
+  },
+  {
+    id: 'media-3',
+    kind: 'video',
+    title: 'Building a Cyberpunk Nairobi — Devlog 01',
+    description: 'Simon breaks down the lighting rig, shader work and Afro-futuristic art direction behind the hub.',
+    category: 'Devlogs',
+    thumbnail: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    source: 'youtube',
+    youtubeId: 'dQw4w9WgXcQ',
+    duration: '11:46',
+    views: '12.4K',
+    featured: false,
+    isPublished: true,
+    createdAt: '2026-08-02T10:00:00.000Z'
+  },
+  {
+    id: 'media-4',
+    kind: 'short',
+    title: 'Neon city flythrough',
+    description: '60 seconds over the holographic skyline.',
+    category: 'Gameplay',
+    thumbnail: '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
+    source: 'youtube',
+    youtubeId: 'dQw4w9WgXcQ',
+    duration: '0:28',
+    views: '89.1K',
+    featured: true,
+    isPublished: true,
+    createdAt: '2026-08-18T10:00:00.000Z'
+  },
+  {
+    id: 'media-5',
+    kind: 'short',
+    title: 'Garage drop: hypercar reveal',
+    description: 'New ride rolling out of the Geeked garage.',
+    category: 'Showroom',
+    thumbnail: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    source: 'youtube',
+    youtubeId: 'dQw4w9WgXcQ',
+    duration: '0:19',
+    views: '54.8K',
+    featured: false,
+    isPublished: true,
+    createdAt: '2026-08-16T10:00:00.000Z'
+  },
+  {
+    id: 'media-6',
+    kind: 'short',
+    title: 'Studio update from Nairobi 🇰🇪',
+    description: 'Behind the scenes with Simon Kimutai Ronoh Yegon.',
+    category: 'Studio',
+    thumbnail: '/src/assets/images/simon_yegon_avatar_1786527054027.jpg',
+    source: 'youtube',
+    youtubeId: 'dQw4w9WgXcQ',
+    duration: '0:42',
+    views: '21.3K',
+    featured: false,
+    isPublished: true,
+    createdAt: '2026-08-14T10:00:00.000Z'
+  }
+];
+
 // Persistent File Store Helper
 const STORE_PATH = path.join(process.cwd(), 'data_store.json');
 
@@ -230,6 +323,8 @@ function loadStore() {
         games: data.games || defaultGames,
         updates: data.updates || defaultUpdates,
         ideas: data.ideas || defaultIdeas,
+        gameRequests: data.gameRequests || [],
+        media: data.media || defaultMedia,
       };
     }
   } catch (err) {
@@ -240,6 +335,8 @@ function loadStore() {
     games: defaultGames,
     updates: defaultUpdates,
     ideas: defaultIdeas,
+    gameRequests: [],
+    media: defaultMedia,
   };
 }
 
@@ -298,13 +395,19 @@ app.put('/api/settings', (req, res) => {
 });
 
 // GAMES ENDPOINTS
+// Helper: Build synthetic Game entries from downloadable game folders
+function getDownloadableGameEntries() {
+  return [];
+}
+
 app.get('/api/games', (req, res) => {
   const auth = isAuthorized(req);
+  const downloadableGames = getDownloadableGameEntries();
+  const allGames = [...store.games, ...downloadableGames];
   if (auth) {
-    res.json(store.games);
+    res.json(allGames);
   } else {
-    // Public visitors see published games
-    res.json(store.games.filter((g: any) => g.isPublished !== false));
+    res.json(allGames.filter((g: any) => g.isPublished !== false));
   }
 });
 
@@ -455,6 +558,102 @@ app.delete('/api/ideas/:id', (req, res) => {
   res.json({ success: true, message: 'Idea deleted' });
 });
 
+// GEEKED MEDIA HUB ENDPOINTS
+app.get('/api/media', (req, res) => {
+  const auth = isAuthorized(req);
+  res.json(auth ? store.media : store.media.filter((m: any) => m.isPublished !== false));
+});
+
+app.post('/api/media', (req, res) => {
+  if (!isAuthorized(req)) {
+    return res.status(403).json({ error: 'Unauthorized. Creator access required.' });
+  }
+  const item = {
+    id: `media-${Date.now()}`,
+    kind: req.body.kind === 'short' ? 'short' : 'video',
+    title: req.body.title || 'Untitled upload',
+    description: req.body.description || '',
+    category: req.body.category || 'Videos',
+    thumbnail: req.body.thumbnail || '',
+    source: req.body.source === 'upload' ? 'upload' : 'youtube',
+    youtubeId: req.body.youtubeId || '',
+    mediaUrl: req.body.mediaUrl || '',
+    duration: req.body.duration || '',
+    views: req.body.views || '0',
+    featured: !!req.body.featured,
+    isPublished: req.body.isPublished !== false,
+    createdAt: new Date().toISOString(),
+  };
+  if (!item.title || (!item.youtubeId && !item.mediaUrl)) {
+    return res.status(400).json({ error: 'A title and a YouTube link or video file are required.' });
+  }
+  store.media.unshift(item);
+  saveStore();
+  res.status(201).json(item);
+});
+
+app.put('/api/media/:id', (req, res) => {
+  if (!isAuthorized(req)) {
+    return res.status(403).json({ error: 'Unauthorized. Creator access required.' });
+  }
+  const index = store.media.findIndex((m: any) => m.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: 'Media item not found' });
+  store.media[index] = { ...store.media[index], ...req.body, id: store.media[index].id };
+  saveStore();
+  res.json(store.media[index]);
+});
+
+app.delete('/api/media/:id', (req, res) => {
+  if (!isAuthorized(req)) {
+    return res.status(403).json({ error: 'Unauthorized. Creator access required.' });
+  }
+  store.media = store.media.filter((m: any) => m.id !== req.params.id);
+  saveStore();
+  res.json({ success: true, message: 'Media removed' });
+});
+
+// Local file uploads are written to public/uploads/media (base64 payloads)
+app.post('/api/media/upload', (req, res) => {
+  if (!isAuthorized(req)) {
+    return res.status(403).json({ error: 'Unauthorized. Creator access required.' });
+  }
+  const { filename, dataUrl } = req.body || {};
+  const match = /^data:([\w/+.-]+);base64,(.+)$/s.exec(String(dataUrl || ''));
+  if (!match) return res.status(400).json({ error: 'Invalid upload payload.' });
+
+  const mime = match[1];
+  const buffer = Buffer.from(match[2], 'base64');
+  if (buffer.length > 10 * 1024 * 1024) {
+    return res.status(413).json({ error: 'File too large. Keep uploads under 10MB.' });
+  }
+
+  const ext = mime.includes('mp4')
+    ? '.mp4'
+    : mime.includes('webm')
+    ? '.webm'
+    : mime.includes('quicktime')
+    ? '.mov'
+    : mime.includes('png')
+    ? '.png'
+    : mime.includes('jpeg') || mime.includes('jpg')
+    ? '.jpg'
+    : mime.includes('webp')
+    ? '.webp'
+    : '.bin';
+
+  try {
+    const dir = path.join(process.cwd(), 'public', 'uploads', 'media');
+    fs.mkdirSync(dir, { recursive: true });
+    const safe = String(filename || 'clip').replace(/[^a-z0-9._-]/gi, '_').slice(-48);
+    const name = `${Date.now()}-${safe}${ext}`;
+    fs.writeFileSync(path.join(dir, name), buffer);
+    res.status(201).json({ url: `/uploads/media/${name}`, size: buffer.length });
+  } catch (err) {
+    console.error('Upload error:', err);
+    res.status(500).json({ error: 'Upload failed. Use a YouTube link instead.' });
+  }
+});
+
 // GEMINI AI ASSISTANT ENDPOINT (Server-side Gemini for idea polishing & game pitch generation)
 app.post('/api/gemini/enhance-idea', async (req, res) => {
   const { rawIdea, category } = req.body;
@@ -489,6 +688,52 @@ Raw Idea: ${rawIdea}`
   }
 });
 
+// GAME REQUESTS ENDPOINTS
+app.post('/api/game-requests', (req, res) => {
+  const { name, email, requestedGame, message, paymentMethod, paymentConfirmationId, amount, currency } = req.body;
+  if (!name || !email || !requestedGame) {
+    return res.status(400).json({ error: 'Name, email, and requested game are required.' });
+  }
+  const newRequest = {
+    id: `req-${Date.now()}`,
+    name,
+    email,
+    requestedGame,
+    message: message || '',
+    paymentMethod: paymentMethod || 'unknown',
+    paymentConfirmationId: paymentConfirmationId || '',
+    amount: amount || '',
+    currency: currency || '',
+    createdAt: new Date().toISOString(),
+  };
+  if (!store.gameRequests) store.gameRequests = [];
+  store.gameRequests.unshift(newRequest);
+  saveStore();
+  console.log(`📬 New game request from ${name} (${email}): ${requestedGame} [${paymentMethod}] ${paymentConfirmationId}`);
+  res.status(201).json({ success: true, request: newRequest, message: 'Game request received! Thank you for your support.' });
+});
+
+app.get('/api/game-requests', (req, res) => {
+  if (!isAuthorized(req)) {
+    return res.status(403).json({ error: 'Unauthorized. Creator access required.' });
+  }
+  res.json(store.gameRequests || []);
+});
+
+app.delete('/api/game-requests/:id', (req, res) => {
+  if (!isAuthorized(req)) {
+    return res.status(403).json({ error: 'Unauthorized. Creator access required.' });
+  }
+  store.gameRequests = (store.gameRequests || []).filter((r: any) => r.id !== req.params.id);
+  saveStore();
+  res.json({ success: true, message: 'Game request deleted' });
+});
+
+// DOWNLOADABLE GAMES ENDPOINT - Returns empty (no downloadable games)
+app.get('/api/downloadable-games', (req, res) => {
+  res.json([]);
+});
+
 // STARTUP & SERVING
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
@@ -505,9 +750,13 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🎮 KIMS GEEKED GAMING HUB Server running on http://0.0.0.0:${PORT}`);
+  const HOST = process.env.HOST || '0.0.0.0';
+  app.listen(PORT, HOST, () => {
+    console.log(`🎮 KIMS GEEKED GAMING HUB Server running on http://${HOST}:${PORT}`);
   });
 }
 
 startServer();
+
+// Export app for Vercel serverless functions
+export { app };

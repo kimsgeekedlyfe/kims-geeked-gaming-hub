@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
 # Sitemap location
-Sitemap: https://kimsgeekedgaminghub.com/sitemap.xml
+Sitemap: https://kims-geeked-gaming-hub.vercel.app/sitemap.xml

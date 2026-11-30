@@ -1,0 +1,382 @@
+import type { Game, GameCategory, GamePlatform } from '../types';
+
+export const GAME_CATEGORIES: GameCategory[] = [
+  'Action',
+  'Racing',
+  'Football',
+  'Open World',
+  'Adventure',
+  'Mobile',
+  'PC',
+];
+
+export const GAME_PLATFORMS: GamePlatform[] = ['PC', 'Console', 'Mobile', 'Browser'];
+
+interface CatalogSeed {
+  id: string;
+  title: string;
+  genre: string;
+  categories: GameCategory[];
+  platforms: GamePlatform[];
+  rating: number;
+  popularity: number;
+  cover: string;
+  folder: string;
+  size: string;
+  downloads: string;
+  year: number;
+  description: string;
+  features: string[];
+  featured?: boolean;
+}
+
+const seeds: CatalogSeed[] = [
+  {
+    id: 'gta5',
+    title: 'Grand Theft Auto V',
+    genre: 'Action / Open World',
+    categories: ['Open World', 'Action', 'PC'],
+    platforms: ['PC', 'Console'],
+    rating: 4.9,
+    popularity: 99,
+    cover: '/images/games/GTA5.jpg',
+    folder: 'GTA5',
+    size: '105 GB',
+    downloads: '185M',
+    year: 2013,
+    description:
+      'Three wildly different criminals, one sprawling neon-soaked city. Switch between Michael, Franklin and Trevor across heists, street races and chaos in Los Santos.',
+    features: [
+      'Seamless character switching mid-mission',
+      'Open-world heists with three distinct approaches',
+      'Dozens of side activities, races and properties',
+      'Full cinematic story mode with dynamic score',
+    ],
+    featured: true,
+  },
+  {
+    id: 'cod-mw3',
+    title: 'Call of Duty: Modern Warfare 3',
+    genre: 'First-Person Shooter',
+    categories: ['Action', 'PC'],
+    platforms: ['PC', 'Console'],
+    rating: 4.5,
+    popularity: 96,
+    cover: '/images/games/CallOfDutyMW3.jpg',
+    folder: 'CallOfDutyMW3',
+    size: '48 GB',
+    downloads: '96M',
+    year: 2011,
+    description:
+      'The world is at war. Deploy across iconic global battlegrounds in a relentless campaign and a fully loaded multiplayer suite built for competitive play.',
+    features: [
+      'Globe-spanning single-player campaign',
+      'Deep multiplayer progression and killstreaks',
+      'Signature fast-paced gunplay',
+      'Legendary map rotation',
+    ],
+  },
+  {
+    id: 'far-cry-5',
+    title: 'Far Cry 5',
+    genre: 'Open World FPS',
+    categories: ['Open World', 'Action', 'PC'],
+    platforms: ['PC', 'Console'],
+    rating: 4.6,
+    popularity: 88,
+    cover: '/images/games/FarCry5.jpg',
+    folder: 'FarCry5',
+    size: '62 GB',
+    downloads: '34M',
+    year: 2018,
+    description:
+      'Liberate Hope County from a doomsday cult. Build a resistance, recruit guns for hire and take the fight to the Project at Eden\'s Gate.',
+    features: [
+      'Open-world resistance sandbox',
+      'Guns for hire and animal companions',
+      'Co-op campaign support',
+      'Map editor and community creations',
+    ],
+  },
+  {
+    id: 'far-cry-6',
+    title: 'Far Cry 6',
+    genre: 'Open World FPS',
+    categories: ['Open World', 'Action'],
+    platforms: ['PC', 'Console'],
+    rating: 4.4,
+    popularity: 84,
+    cover: '/images/games/FarCry6.jpg',
+    folder: 'FarCry6',
+    size: '78 GB',
+    downloads: '21M',
+    year: 2021,
+    description:
+      'Join the guerrilla revolution in Yara. Improvise weapons, ride across a tropical island nation and tear down a ruthless regime.',
+    features: [
+      'Guerrilla arsenal and improvised weapons',
+      'Vast tropical open world',
+      'Amigos companions with unique abilities',
+      'Dynamic military checkpoints and outposts',
+    ],
+  },
+  {
+    id: 'far-cry-4',
+    title: 'Far Cry 4',
+    genre: 'Open World FPS',
+    categories: ['Open World', 'Action'],
+    platforms: ['PC', 'Console'],
+    rating: 4.5,
+    popularity: 80,
+    cover: '/images/games/FarCry4.jpg',
+    folder: 'FarCry4',
+    size: '41 GB',
+    downloads: '28M',
+    year: 2014,
+    description:
+      'Trek the Himalayan heights of Kyrat. A civil war rages between tradition and tyranny while you climb, hunt and fight across vertical open terrain.',
+    features: [
+      'Vertical Himalayan open world',
+      'Buzzer and wingsuit traversal',
+      'Fortress sieges and outpost liberation',
+      'Co-op campaign with a friend',
+    ],
+  },
+  {
+    id: 'far-cry-3',
+    title: 'Far Cry 3',
+    genre: 'Action / Adventure',
+    categories: ['Adventure', 'Action'],
+    platforms: ['PC', 'Console'],
+    rating: 4.7,
+    popularity: 82,
+    cover: '/images/games/FarCry3.jpg',
+    folder: 'FarCry3',
+    size: '15 GB',
+    downloads: '39M',
+    year: 2012,
+    description:
+      'Shipwrecked on a lawless island, you must become the predator. Craft, hunt and outmanoeuvre pirates in one of the genre\'s most iconic open adventures.',
+    features: [
+      'Iconic tropical island setting',
+      'Crafting, hunting and survival systems',
+      'Memorable antagonist-driven story',
+      'Stealth takedown sandbox',
+    ],
+  },
+  {
+    id: 'fifa-18',
+    title: 'FIFA 18',
+    genre: 'Football / Sports',
+    categories: ['Football'],
+    platforms: ['PC', 'Console'],
+    rating: 4.2,
+    popularity: 78,
+    cover: '/images/games/FIFA18.jpg',
+    folder: 'FIFA18',
+    size: '38 GB',
+    downloads: '44M',
+    year: 2017,
+    description:
+      'Take the pitch with refined ball physics, cinematic story mode and full club control. Build your squad and chase silverware across every competition.',
+    features: [
+      'The Journey story mode',
+      'Ultimate Team squad building',
+      'Refined dribbling and ball physics',
+      'Local and online multiplayer leagues',
+    ],
+  },
+  {
+    id: 'nfs-payback',
+    title: 'Need for Speed Payback',
+    genre: 'Racing / Action',
+    categories: ['Racing'],
+    platforms: ['PC', 'Console'],
+    rating: 4.3,
+    popularity: 85,
+    cover: '/images/games/NeedForSpeedPayback.jpg',
+    folder: 'NeedForSpeedPayback',
+    size: '34 GB',
+    downloads: '31M',
+    year: 2017,
+    description:
+      'Three drivers, one score. Race, drift and outrun the cops across Fortune Valley in a high-stakes revenge campaign built around car culture.',
+    features: [
+      'Action-driving heist campaign',
+      'Deep visual and performance tuning',
+      'High-speed police chases',
+      'Open-world desert city racing',
+    ],
+    featured: true,
+  },
+  {
+    id: 'blur',
+    title: 'Blur',
+    genre: 'Arcade Racing',
+    categories: ['Racing'],
+    platforms: ['PC', 'Console'],
+    rating: 4.6,
+    popularity: 76,
+    cover: '/images/games/Blur.jpg',
+    folder: 'Blur',
+    size: '12 GB',
+    downloads: '8M',
+    year: 2010,
+    description:
+      'Real cars, unreal power-ups. Blur blends arcade racing with combat modifiers across neon city circuits and licensed dream machines.',
+    features: [
+      'Power-up driven arcade racing',
+      'Licensed performance cars',
+      'Split-screen and online multiplayer',
+      'Neon city track designs',
+    ],
+  },
+  {
+    id: 'dragon-ball-xenoverse',
+    title: 'Dragon Ball Xenoverse',
+    genre: 'Action / Fighting',
+    categories: ['Action'],
+    platforms: ['PC', 'Console'],
+    rating: 4.4,
+    popularity: 74,
+    cover: '/images/games/DragonBallXenoverse.jpg',
+    folder: 'DragonBallXenoverse',
+    size: '18 GB',
+    downloads: '12M',
+    year: 2015,
+    description:
+      'Create your own fighter and defend the Dragon Ball timeline. Master ki attacks, transform mid-battle and battle alongside legendary heroes.',
+    features: [
+      'Custom character creation',
+      'Time-travelling story campaign',
+      '3D aerial combat system',
+      'Online parallel quests',
+    ],
+  },
+  {
+    id: 'inside',
+    title: 'INSIDE',
+    genre: 'Puzzle / Adventure',
+    categories: ['Adventure'],
+    platforms: ['PC', 'Console'],
+    rating: 4.8,
+    popularity: 71,
+    cover: '/images/games/Inside.jpg',
+    folder: 'Inside',
+    size: '4 GB',
+    downloads: '6M',
+    year: 2016,
+    description:
+      'A wordless, atmospheric puzzle-platformer. Guide a boy through a monochrome dystopia where every silent room tells a story.',
+    features: [
+      'Atmospheric monochrome art direction',
+      'Physics-driven environmental puzzles',
+      'Wordless narrative design',
+      'Award-winning sound design',
+    ],
+    featured: true,
+  },
+  {
+    id: 'rise-of-the-tomb-raider',
+    title: 'Rise of the Tomb Raider',
+    genre: 'Action / Adventure',
+    categories: ['Adventure', 'Action', 'PC'],
+    platforms: ['PC', 'Console'],
+    rating: 4.7,
+    popularity: 79,
+    cover: '/images/games/RiseOfTheTombRaider.jpg',
+    folder: 'RiseOfTheTombRaider',
+    size: '32 GB',
+    downloads: '26M',
+    year: 2015,
+    description:
+      'Lara Croft returns to the frozen wilds of Siberia. Climb, craft and survive a mythic expedition packed with tombs, traps and cinematic set pieces.',
+    features: [
+      'Cinematic survival action campaign',
+      'Hidden challenge tombs',
+      'Crafting and upgrade systems',
+      'Siberian open hub exploration',
+    ],
+  },
+  {
+    id: 'neon-drift-mobile',
+    title: 'Neon Drift: Nairobi',
+    genre: 'Mobile Racing',
+    categories: ['Mobile', 'Racing'],
+    platforms: ['Mobile'],
+    rating: 4.5,
+    popularity: 90,
+    cover: '/images/games/NeonDriftMobile.jpg',
+    folder: 'NeonDriftMobile',
+    size: '1.8 GB',
+    downloads: '2.4M',
+    year: 2026,
+    description:
+      'One-thumb neon drift racing through rain-slick Nairobi streets. Chain drifts, bank boost and climb the weekly leaderboard.',
+    features: [
+      'One-thumb drift controls',
+      'Weekly ghost-race leaderboards',
+      'Neon Nairobi street circuits',
+      'Custom bike and rider skins',
+    ],
+    featured: true,
+  },
+  {
+    id: 'cyber-arena-mobile',
+    title: 'Cyber Arena: Rift Duels',
+    genre: 'Mobile Action',
+    categories: ['Mobile', 'Action'],
+    platforms: ['Mobile'],
+    rating: 4.3,
+    popularity: 68,
+    cover: '/images/games/CyberArenaMobile.jpg',
+    folder: 'CyberArenaMobile',
+    size: '2.1 GB',
+    downloads: '1.1M',
+    year: 2026,
+    description:
+      'Fast 1v1 energy-blade duels in collapsing holographic arenas. Read your rival, parry perfectly and take the rift crown.',
+    features: [
+      'Real-time 1v1 duels',
+      'Parry and counter combat',
+      'Ranked seasonal ladders',
+      'Holographic arena variants',
+    ],
+  },
+];
+
+export const gameCatalog: Game[] = seeds.map((seed) => ({
+  id: `lib-${seed.id}`,
+  title: seed.title,
+  genre: seed.genre,
+  shortDescription: seed.description,
+  fullDescription: `${seed.description} Part of the KIMS GEEKED download library — verified, catalogued and ready to install from the hub.`,
+  devStatus: 'RELEASED',
+  releaseDate: String(seed.year),
+  rating: seed.rating,
+  coverImage: seed.cover,
+  screenshots: [seed.cover],
+  features: seed.features,
+  systemRequirements: {
+    os: 'Windows 10 / 11 64-bit',
+    processor: 'Intel Core i5 / AMD Ryzen 5',
+    memory: '8 GB RAM',
+    graphics: 'NVIDIA GTX 1060 / AMD RX 580',
+    storage: seed.size,
+  },
+  playMode: 'download_link',
+  downloadUrl: `/games/${seed.folder}/`,
+  isPublished: true,
+  createdAt: `${seed.year}-06-01T00:00:00.000Z`,
+  developer: 'KIMS GEEKED LIBRARY',
+  categories: seed.categories,
+  platforms: seed.platforms,
+  tags: seed.categories,
+  featured: seed.featured,
+  popularity: seed.popularity,
+  downloads: seed.downloads,
+  size: seed.size,
+  isStudioOriginal: false,
+}));
+
+export const featuredCatalogGames = gameCatalog.filter((game) => game.featured);

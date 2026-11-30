@@ -4,5 +4,19 @@ dist/
 coverage/
 .DS_Store
 *.log
+
+# Game downloads (junction to D:\Games, not for git)
+public/games/
+public/games
+
+# Persistent store
+/data_store.json
+
+# Locally uploaded media (served from /uploads/media)
+/public/uploads/
 .env*
 !.env.example
+
+.vercel
+
+.devserver.pid

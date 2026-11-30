@@ -2,6 +2,17 @@ export type DevStatus = 'IN DEVELOPMENT' | 'COMING SOON' | 'RELEASED' | 'UPDATED
 
 export type PlayableType = 'racer' | 'cyber_runner' | 'custom_web';
 
+export type GameCategory =
+  | 'Action'
+  | 'Racing'
+  | 'Football'
+  | 'Open World'
+  | 'Adventure'
+  | 'Mobile'
+  | 'PC';
+
+export type GamePlatform = 'PC' | 'Console' | 'Mobile' | 'Browser';
+
 export interface SystemRequirements {
   os: string;
   processor: string;
@@ -31,6 +42,15 @@ export interface Game {
   createdAt: string;
   developer: string;
   progressPercent?: number;
+  /* Catalog metadata used by the discovery / search system */
+  categories?: GameCategory[];
+  platforms?: GamePlatform[];
+  tags?: string[];
+  featured?: boolean;
+  popularity?: number;
+  downloads?: string;
+  size?: string;
+  isStudioOriginal?: boolean;
 }
 
 export interface DevUpdate {
@@ -70,6 +90,39 @@ export interface SiteSettings {
   instagramBrand: string;
   announcementBanner: string;
   isBannerActive: boolean;
+}
+
+export interface GameRequest {
+  id: string;
+  name: string;
+  email: string;
+  requestedGame: string;
+  message?: string;
+  paymentMethod: 'mpesa' | 'airtel' | 'paypal';
+  paymentConfirmationId: string;
+  amount: string;
+  currency: string;
+  createdAt: string;
+}
+
+export type MediaKind = 'short' | 'video';
+export type MediaSource = 'youtube' | 'upload';
+
+export interface MediaItem {
+  id: string;
+  kind: MediaKind;
+  title: string;
+  description: string;
+  category: string;
+  thumbnail: string;
+  source: MediaSource;
+  youtubeId?: string;
+  mediaUrl?: string;
+  duration?: string;
+  views?: string;
+  featured?: boolean;
+  isPublished: boolean;
+  createdAt: string;
 }
 
 export interface AuthResponse {

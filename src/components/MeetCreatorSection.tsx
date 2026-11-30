@@ -15,7 +15,7 @@ export const MeetCreatorSection: React.FC = () => {
               <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 rounded-2xl blur-lg opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-tilt" />
               <div className="relative w-72 h-72 sm:w-80 sm:h-80 rounded-2xl overflow-hidden border-2 border-cyan-400/50 bg-neutral-950 shadow-2xl">
                 <img
-                  src="/src/assets/images/simon_yegon_avatar_1786527054027.jpg"
+                  src="/images/studio/simon_yegon_avatar_1786527054027.jpg"
                   alt="Simon Kimutai Ronoh Yegon"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

@@ -67,8 +67,8 @@ export const CreatorDashboard: React.FC<Props> = ({
 
   // PRESET IMAGE SUGGESTIONS
   const presetCovers = [
-    '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
-    '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg',
+    '/images/studio/kims_hero_banner_1786527029690.jpg',
     'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=80'
   ];

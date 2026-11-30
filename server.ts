@@ -33,11 +33,11 @@ const defaultGames = [
     devStatus: 'IN DEVELOPMENT',
     releaseDate: 'Q4 2026',
     rating: 4.9,
-    coverImage: '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
+    coverImage: '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg',
     trailerUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     screenshots: [
-      '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
-      '/src/assets/images/kims_hero_banner_1786527029690.jpg'
+      '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg',
+      '/images/studio/kims_hero_banner_1786527029690.jpg'
     ],
     features: [
       'Expansive futuristic Nairobi map with high-tech districts',
@@ -68,9 +68,9 @@ const defaultGames = [
     devStatus: 'RELEASED',
     releaseDate: 'Available Now',
     rating: 5.0,
-    coverImage: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    coverImage: '/images/studio/kims_hero_banner_1786527029690.jpg',
     screenshots: [
-      '/src/assets/images/kims_hero_banner_1786527029690.jpg'
+      '/images/studio/kims_hero_banner_1786527029690.jpg'
     ],
     features: [
       'Instant browser-playable arcade driving physics',
@@ -101,9 +101,9 @@ const defaultGames = [
     devStatus: 'COMING SOON',
     releaseDate: 'Early 2027',
     rating: 4.8,
-    coverImage: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    coverImage: '/images/studio/kims_hero_banner_1786527029690.jpg',
     screenshots: [
-      '/src/assets/images/kims_hero_banner_1786527029690.jpg'
+      '/images/studio/kims_hero_banner_1786527029690.jpg'
     ],
     features: [
       'Rich mythological narrative based on African folklore',
@@ -132,9 +132,9 @@ const defaultGames = [
     devStatus: 'UPDATED',
     releaseDate: 'v1.4 Updated',
     rating: 4.7,
-    coverImage: '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
+    coverImage: '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg',
     screenshots: [
-      '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg'
+      '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg'
     ],
     features: [
       'Advanced stealth AI with vision cones and sound propagation',
@@ -161,7 +161,7 @@ const defaultUpdates = [
   {
     id: 'update-1',
     title: 'Major Graphic Engine Upgrade for Nairobi Cyberpunk 2088',
-    image: '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
+    image: '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg',
     date: '2026-08-10',
     description: 'Upgraded lighting shaders, custom neon reflections, and added night rain particle physics across all Nairobi city sectors.',
     content: 'We are thrilled to unveil the latest development update for Nairobi Cyberpunk 2088! Over the past month, Simon Kimutai Ronoh Yegon has implemented a massive graphics overhaul using advanced shader technology. Rain reflections on wet asphalt now reflect full neon holographic billboards in real-time. Stay tuned for our upcoming combat gameplay trailer!',
@@ -172,7 +172,7 @@ const defaultUpdates = [
   {
     id: 'update-2',
     title: 'Welcoming the Geeked Community: Share Your Ideas!',
-    image: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    image: '/images/studio/kims_hero_banner_1786527029690.jpg',
     date: '2026-08-01',
     description: 'Launch of the new community feedback portal. Visitors can now pitch character, weapon, and story ideas directly to the creator.',
     content: 'KIMS GEEKED GAMING HUB is built on community passion. You can now submit your game concepts, story hooks, character designs, and mechanics directly through our Share an Idea tab or reach out on Instagram (@simply_.kim_ / @_.kimsgeekedlyfe). The best ideas will be featured in upcoming development logs!',
@@ -183,7 +183,7 @@ const defaultUpdates = [
   {
     id: 'update-3',
     title: 'Geeked Racer: Neon Velocity - Browser Playability Released!',
-    image: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    image: '/images/studio/kims_hero_banner_1786527029690.jpg',
     date: '2026-07-20',
     description: 'You can now play Geeked Racer directly in your browser with full keyboard and touch controller support.',
     content: 'Geeked Racer: Neon Velocity is now fully playable right here on KIMS GEEKED GAMING HUB! Test your reflexes, dodge oncoming cyber-traffic, hit hyper-boosters, and compete for the top high score on desktop or mobile.',
@@ -225,7 +225,7 @@ const defaultMedia = [
     title: 'Nairobi Cyberpunk 2088 — Alpha Teaser',
     description: 'First look at the neon skyline, netrunner combat and holographic billboards of futuristic Nairobi.',
     category: 'Game Trailers',
-    thumbnail: '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
+    thumbnail: '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg',
     source: 'youtube',
     youtubeId: 'dQw4w9WgXcQ',
     duration: '3:32',
@@ -240,7 +240,7 @@ const defaultMedia = [
     title: 'Geeked Racer: Neon Velocity — Launch Trailer',
     description: 'Hyper-speed arcade racing on infinite synthwave highways. Browser playable now.',
     category: 'Game Trailers',
-    thumbnail: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    thumbnail: '/images/studio/kims_hero_banner_1786527029690.jpg',
     source: 'youtube',
     youtubeId: 'dQw4w9WgXcQ',
     duration: '2:08',
@@ -255,7 +255,7 @@ const defaultMedia = [
     title: 'Building a Cyberpunk Nairobi — Devlog 01',
     description: 'Simon breaks down the lighting rig, shader work and Afro-futuristic art direction behind the hub.',
     category: 'Devlogs',
-    thumbnail: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    thumbnail: '/images/studio/kims_hero_banner_1786527029690.jpg',
     source: 'youtube',
     youtubeId: 'dQw4w9WgXcQ',
     duration: '11:46',
@@ -270,7 +270,7 @@ const defaultMedia = [
     title: 'Neon city flythrough',
     description: '60 seconds over the holographic skyline.',
     category: 'Gameplay',
-    thumbnail: '/src/assets/images/nairobi_cyberpunk_cover_1786527041437.jpg',
+    thumbnail: '/images/studio/nairobi_cyberpunk_cover_1786527041437.jpg',
     source: 'youtube',
     youtubeId: 'dQw4w9WgXcQ',
     duration: '0:28',
@@ -285,7 +285,7 @@ const defaultMedia = [
     title: 'Garage drop: hypercar reveal',
     description: 'New ride rolling out of the Geeked garage.',
     category: 'Showroom',
-    thumbnail: '/src/assets/images/kims_hero_banner_1786527029690.jpg',
+    thumbnail: '/images/studio/kims_hero_banner_1786527029690.jpg',
     source: 'youtube',
     youtubeId: 'dQw4w9WgXcQ',
     duration: '0:19',
@@ -300,7 +300,7 @@ const defaultMedia = [
     title: 'Studio update from Nairobi 🇰🇪',
     description: 'Behind the scenes with Simon Kimutai Ronoh Yegon.',
     category: 'Studio',
-    thumbnail: '/src/assets/images/simon_yegon_avatar_1786527054027.jpg',
+    thumbnail: '/images/studio/simon_yegon_avatar_1786527054027.jpg',
     source: 'youtube',
     youtubeId: 'dQw4w9WgXcQ',
     duration: '0:42',

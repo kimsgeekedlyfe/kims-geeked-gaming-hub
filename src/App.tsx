@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Game, DevUpdate, CommunityIdea, SiteSettings, IdeaCategory } from './types';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
 import { Navbar } from './components/Navbar';
@@ -9,7 +9,6 @@ import { MonetizationStrip } from './components/MonetizationStrip';
 import { CommandSearch } from './components/CommandSearch';
 import { IntroCinematic } from './components/IntroCinematic';
 import { GameDetailModal } from './components/GameDetailModal';
-import { PlayableGameContainer } from './components/PlayableGameContainer';
 import { ComingSoonSection } from './components/ComingSoonSection';
 import { UpdatesSection } from './components/UpdatesSection';
 import { ShareIdeaSection } from './components/ShareIdeaSection';
@@ -22,6 +21,13 @@ import { AuthModal } from './components/AuthModal';
 import { CreatorDashboard } from './components/CreatorDashboard';
 import { MediaHub } from './components/MediaHub';
 import { DiscoverShelf } from './components/DiscoverShelf';
+import { GamesHub } from './components/games/GamesHub';
+import { navigate, useRoute } from './lib/router';
+
+// The 3D game layer (Three.js + engine + shell) must never ship on the homepage.
+const LazyGamePage = React.lazy(() =>
+  import('./components/games/GamePage').then((module) => ({ default: module.GamePage })),
+);
 
 const INTRO_KEY = 'kg_intro_seen';
 
@@ -36,6 +42,7 @@ const shouldPlayIntro = () => {
 };
 
 export default function App() {
+  const route = useRoute();
   const [activeTab, setActiveTab] = useState<string>('home');
   const [games, setGames] = useState<Game[]>([]);
   const [updates, setUpdates] = useState<DevUpdate[]>([]);
@@ -128,9 +135,20 @@ export default function App() {
   }, []);
 
   const goToTab = (tab: string) => {
-    setActiveTab(tab);
+    if (tab === 'games') {
+      setActiveTab('games');
+      navigate('/games');
+    } else {
+      setActiveTab(tab);
+      if (route.name !== 'home') navigate('/');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Keep the dock highlight in sync with real routes (refresh-safe URLs).
+  useEffect(() => {
+    if (route.name !== 'home') setActiveTab('games');
+  }, [route]);
 
   // LOGIN HANDLER
   const handleCreatorLogin = async (passcode: string): Promise<boolean> => {
@@ -348,7 +366,7 @@ export default function App() {
       {/* TOP NAVIGATION */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={goToTab}
         onOpenCreatorAuth={() => setIsAuthModalOpen(true)}
         isCreatorLoggedIn={isCreatorLoggedIn}
         onCreatorLogout={handleCreatorLogout}
@@ -357,6 +375,41 @@ export default function App() {
 
       {/* MAIN VIEW CONTENT */}
       <main id="main">
+        {route.name === 'game' && (
+          <Suspense
+            fallback={
+              <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
+                <div className="h-10 w-10 animate-spin rounded-full border-2 border-cyan-400/30 border-t-cyan-300" />
+                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-cyan-300/80">
+                  Loading KimsGeeked Engine
+                </p>
+              </div>
+            }
+          >
+            <LazyGamePage
+              slug={route.slug}
+              onBack={() => navigate('/games')}
+              onHome={() => {
+                navigate('/');
+                setActiveTab('home');
+              }}
+            />
+          </Suspense>
+        )}
+
+        {route.name === 'games' && (
+          <GamesHub
+            games={games}
+            loading={isLoading}
+            onSelectGame={(game) => setSelectedGameForModal(game)}
+            onPlayLegacy={(game) => setActivePlayableGame(game)}
+            legacyGame={activePlayableGame}
+            onCloseLegacy={() => setActivePlayableGame(null)}
+            onPlayEngine={(slug) => navigate(`/games/${slug}`)}
+          />
+        )}
+
+        {route.name === 'home' && (
         <div key={activeTab} className="page-enter">
         {activeTab === 'home' && (
           <>
@@ -411,27 +464,6 @@ export default function App() {
 
             <MeetCreatorSection />
           </>
-        )}
-
-        {activeTab === 'games' && (
-          <div className="pt-4">
-            {activePlayableGame && activePlayableGame.playableType && (
-              <div className="mx-auto max-w-4xl px-4 pb-8 pt-6">
-                <PlayableGameContainer
-                  playableType={activePlayableGame.playableType}
-                  gameTitle={activePlayableGame.title}
-                  onClose={() => setActivePlayableGame(null)}
-                />
-              </div>
-            )}
-            <GamesSection
-              games={games}
-              loading={isLoading}
-              onSelectGame={(game) => setSelectedGameForModal(game)}
-              onPlayDirect={(game) => setActivePlayableGame(game)}
-            />
-            <DownloadableGamesSection />
-          </div>
         )}
 
         {activeTab === 'vehicles' && (
@@ -549,6 +581,7 @@ export default function App() {
           />
         )}
         </div>
+        )}
       </main>
 
       {/* FOOTER */}

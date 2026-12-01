@@ -162,3 +162,71 @@ public/                 robots, sitemap, OG art, uploads, game artwork
   `index.html`. Update the canonical URL there if the production domain changes.
 
 © 2026 KIMS GEEKED GAMING HUB · Simon Kimutai Ronoh Yegon
+
+---
+
+## KimsGeeked Engine — 3D browser games
+
+**KimsGeeked Engine** is the studio's reusable game framework for the 3D browser titles.
+It is a framework layered on top of **Three.js** (MIT), not a new low-level renderer.
+Game-specific rules live in `src/games/*`; every shared service lives in `src/engine/*`.
+
+### Playable titles
+
+| Game | Route | Scope |
+| --- | --- | --- |
+| Supercar Showroom | `/games/supercar-showroom` | Orbit/zoom studio, 7 paints, doors, lights, photo mode |
+| Racing | `/games/racing` | 3-lap neon circuit, drift physics, AI rival, 3 cameras |
+| Football | `/games/football` | 5-shot penalty challenge, diving keeper, 90s clock |
+| Open-World Drive | `/games/openworld-drive` | Compact city, 6-checkpoint time trial, 6 orbs, day/evening |
+| Car Football | `/games/car-football` | 2-minute car-and-ball match vs AI, boost meter |
+
+The games hub is at `/games`. Direct visits and refreshes are supported by Vercel
+rewrites (`/games` and `/games/(.*)` → `index.html`).
+
+### Architecture
+
+```
+src/engine/
+  Engine.ts        renderer, scene, frame loop, pause/auto-pause, quality, disposal
+  input.ts         keyboard, pointer, touch virtual pads, standard gamepad
+  audio.ts         procedural Web Audio engine/sfx, mute + volume persistence
+  quality.ts       Low/Medium/High presets + hardware detection (Low on weak devices)
+  storage.ts       namespaced localStorage best scores, times, settings
+  prefabs.ts       cars, sky, stars, procedural textures, lights, disposal helpers
+  types.ts         GameModule contract, HUD/result/action types
+src/games/
+  catalog.ts       lazy loaders + metadata (one chunk per game)
+  showroom/ racing/ football/ openworld/ carfootball/
+src/components/games/
+  GamesHub.tsx     engine hero, five cards, roadmap, compatibility, legacy library
+  GamePage.tsx     brief instructions, quality/audio, lazy launch
+  GameShell.tsx    loading/HUD/pause/results/fullscreen/touch shell (lazy chunk)
+  TouchControls.tsx virtual stick, pedals, boost/action
+```
+
+Games implement `GameModule` (`init`, `start`, `update`, `onPause`, `onResume`,
+`onAction`, `onRestart`, `getHud`, `getActions`, `dispose`). The engine owns the loop,
+sounds, input and cleanup; `engine.dispose()` disposes geometries, materials, textures,
+audio and listeners when leaving a game.
+
+### Performance notes
+
+- Three.js and the game shell are **lazy chunks**; the homepage main bundle stays ~130 kB gzip.
+- Each game is its own chunk and only loads when launched (one game at a time).
+- Low preset: pixel ratio 1, no antialiasing, no shadows, fewer props — default on
+  mobile / ≤4 core / ≤4 GB devices.
+- Instanced meshes for barriers, trees, dashes, crowds, buildings, lights.
+- No real-time shadow maps in racing/open world; showroom uses PMREM reflections only.
+- Sustained <26 FPS at Medium/High automatically drops to Low once per session.
+- Tab blur/visibility loss auto-pauses and mutes the engine.
+
+### Local checks
+
+```bash
+npm run lint      # tsc --noEmit
+npm run build     # Vite production build + server bundle
+```
+
+See `ASSET_CREDITS.md` for licences. All 3D content is procedural; no commercial game
+assets are used.

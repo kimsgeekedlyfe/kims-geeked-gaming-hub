@@ -741,6 +741,20 @@ async function startServer() {
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    // `public/games` is a real directory (the download library), so the Vite SPA
+    // fallback treats `/games` as a folder and returns 404. Render the SPA entry
+    // through Vite so the React refresh preamble is injected correctly.
+    app.get('/games', async (req, res) => {
+      try {
+        const template = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8');
+        const html = await vite.transformIndexHtml(req.originalUrl, template);
+        res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+      } catch (error) {
+        res.status(500).end(`Game hub failed to render: ${String(error)}`);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
